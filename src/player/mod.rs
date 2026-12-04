@@ -1,16 +1,14 @@
-use std::{
-    io::{self, Read, Seek, SeekFrom},
-    mem,
-    sync::Arc,
-    time::Duration,
-};
+use std::{mem, sync::Arc, time::Duration};
 
 use aes::cipher::{KeyIvInit, block_padding::Pkcs7};
 use aes::{Aes128, cipher::BlockModeDecrypt};
 use anyhow::{Result, anyhow};
 use bytes::Bytes;
 use m3u8_rs::{MediaPlaylist, parse_media_playlist_res};
-use rodio::{MixerDeviceSink, Player as RodioPlayer, Source, source::EmptyCallback};
+use rodio::{
+    ChannelCount, MixerDeviceSink, Player as RodioPlayer, SampleRate, Source,
+    source::{EmptyCallback, SeekError},
+};
 use tokio::{
     sync::{
         Mutex,
@@ -124,16 +122,15 @@ impl Player {
                         }
                     }));
 
-                    let reader = AudioReader {
-                        streamer: stream_tx,
-                        chunk: None,
-                        chunk_num: 0,
-                        offset: 0,
-                    };
-
-                    let decoder = AudioSource::new();
+                    // let reader = AudioReader {
+                    //     streamer: stream_tx,
+                    //     chunk: None,
+                    //     chunk_num: 0,
+                    //     offset: 0,
+                    // };
 
                     // Attach new audio and start rodio playback
+                    let decoder = AudioSource::new(stream_tx.clone(), manifest.clone())?;
                     self.playback.append(decoder);
 
                     let event_tx = self.event_tx.clone();
@@ -190,7 +187,7 @@ async fn stream(
     key: [u8; 16],
     cache: &Vec<Arc<Mutex<Chunk>>>,
 ) -> Result<()> {
-    let api = ApiClient::new()?;
+    let api = ApiClient::new(false)?;
 
     // DEBUG PREFETCH WHOLE SONG
     // for i in 0..manifest.segments.len() {
@@ -330,47 +327,47 @@ async fn decrypt_segment(segment: Bytes, key: &[u8; 16], iv: &[u8; 16]) -> Resul
 
 type ChunkRequest = (usize, oneshot::Sender<Bytes>);
 
-pub struct AudioReader {
-    streamer: Sender<ChunkRequest>,
-    chunk: Option<Bytes>,
-    chunk_num: usize,
-    offset: usize,
-}
+// pub struct AudioReader {
+//     streamer: Sender<ChunkRequest>,
+//     chunk: Option<Bytes>,
+//     chunk_num: usize,
+//     offset: usize,
+// }
 
-impl AudioReader {
-    fn fetch_chunk(&mut self, num: usize) -> Result<()> {
-        let (tx, rx) = oneshot::channel();
+// impl AudioReader {
+//     fn fetch_chunk(&mut self, num: usize) -> Result<()> {
+//         let (tx, rx) = oneshot::channel();
 
-        self.streamer.blocking_send((num, tx))?;
-        let bytes = rx.blocking_recv()?;
+//         self.streamer.blocking_send((num, tx))?;
+//         let bytes = rx.blocking_recv()?;
 
-        self.chunk_num = num;
-        self.offset = 0;
-        self.chunk = Some(bytes);
+//         self.chunk_num = num;
+//         self.offset = 0;
+//         self.chunk = Some(bytes);
 
-        Ok(())
-    }
-}
+//         Ok(())
+//     }
+// }
 
-impl Read for AudioReader {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        if self.chunk.is_none() {
-            self.fetch_chunk(self.chunk_num).map_err(io::Error::other)?;
-        } else if self.offset >= self.chunk.as_ref().unwrap().len() {
-            self.fetch_chunk(self.chunk_num + 1)
-                .map_err(io::Error::other)?;
-        }
+// impl Read for AudioReader {
+//     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+//         if self.chunk.is_none() {
+//             self.fetch_chunk(self.chunk_num).map_err(io::Error::other)?;
+//         } else if self.offset >= self.chunk.as_ref().unwrap().len() {
+//             self.fetch_chunk(self.chunk_num + 1)
+//                 .map_err(io::Error::other)?;
+//         }
 
-        let chunk = self.chunk.as_ref().unwrap();
-        let bytes = &chunk[self.offset..];
-        let to_copy = buf.len().min(bytes.len());
+//         let chunk = self.chunk.as_ref().unwrap();
+//         let bytes = &chunk[self.offset..];
+//         let to_copy = buf.len().min(bytes.len());
 
-        buf[..to_copy].copy_from_slice(&bytes[..to_copy]);
-        self.offset += to_copy;
+//         buf[..to_copy].copy_from_slice(&bytes[..to_copy]);
+//         self.offset += to_copy;
 
-        Ok(to_copy)
-    }
-}
+//         Ok(to_copy)
+//     }
+// }
 
 // impl Seek for AudioReader {
 //     fn seek(&mut self, pos: SeekFrom) -> io::Result<u64> {
@@ -406,30 +403,33 @@ impl Read for AudioReader {
 
 pub struct AudioSource {
     streamer: Sender<ChunkRequest>,
-    manifest: MediaPlaylist,
-    chunk_start: Duration,
+    // I don't know what else I need
 }
 
 impl AudioSource {
-    pub fn new() {
+    pub fn new(stream_tx: Sender<ChunkRequest>, manifest: MediaPlaylist) {
         todo!()
     }
 }
 
 impl Source for AudioSource {
-    fn channels(&self) -> u16 {
-        self.decoder.channels()
+    fn channels(&self) -> ChannelCount {
+        todo!()
     }
 
-    fn sample_rate(&self) -> u32 {
-        self.decoder.sample_rate()
+    fn sample_rate(&self) -> SampleRate {
+        todo!()
     }
 
     fn current_span_len(&self) -> Option<usize> {
-        self.decoder.current_span_len()
+        todo!()
     }
 
     fn total_duration(&self) -> Option<Duration> {
+        todo!()
+    }
+
+    fn try_seek(&mut self, pos: Duration) -> Result<(), SeekError> {
         todo!()
     }
 }
@@ -438,6 +438,6 @@ impl Iterator for AudioSource {
     type Item = f32;
 
     fn next(&mut self) -> Option<Self::Item> {
-        self.decoder.next()
+        todo!()
     }
 }
