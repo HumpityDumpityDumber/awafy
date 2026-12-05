@@ -28,6 +28,7 @@ pub enum PlayerCommand {
     Pause,
     Play,
     Start(String),
+    SetVolume(f64),
 }
 
 pub enum PlayerEvent {
@@ -68,6 +69,10 @@ impl Player {
     pub async fn run(mut self) -> Result<()> {
         while let Some(command) = self.command_rx.recv().await {
             match command {
+                PlayerCommand::SetVolume(vol) => {
+                    self.playback.set_volume(vol as f32);
+                    debug!("set volume to {}", vol)
+                }
                 PlayerCommand::Play => {
                     self.playback.play();
                 }
@@ -149,6 +154,10 @@ impl PlayerHandle {
 
     pub async fn start(&self, track_id: String) -> Result<()> {
         Ok(self.tx.send(PlayerCommand::Start(track_id)).await?)
+    }
+
+    pub async fn set_volume(&self, vol: f64) -> Result<()> {
+        Ok(self.tx.send(PlayerCommand::SetVolume(vol)).await?)
     }
 }
 

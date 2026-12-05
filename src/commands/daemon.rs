@@ -5,6 +5,7 @@ use crate::player::PlayerEvent;
 use crate::socket::LoungeSocket;
 use anyhow::{Context, Result};
 use rust_socketio::Payload;
+use serde_json::Number;
 use serde_json::Value;
 use tracing::{debug, info};
 
@@ -61,6 +62,17 @@ pub async fn main(abema: bool) -> Result<()> {
                             let parsed: Value = serde_json::from_str(info.as_str().unwrap()).unwrap();
                             info!("User joined");
                             debug!("User: {}", serde_json::to_string_pretty(&parsed).unwrap());
+                        }
+                    }
+                    "receive:reaction" => {
+                        if let Payload::Text(values) = payload {
+                            let info = values.first().unwrap().clone();
+                            let parsed: Value = serde_json::from_str(info.as_str().unwrap()).unwrap();
+                            debug!("{}", parsed);
+
+                            if *parsed["reaction"].as_number().unwrap() == Number::from(1) {
+                                player_handle.set_volume(parsed["x"].as_f64().unwrap()).await?
+                            }
                         }
                     }
                     "receive:message" => {
