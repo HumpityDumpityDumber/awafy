@@ -13,7 +13,7 @@ use reqwest::header::{ACCEPT, CONTENT_TYPE, HeaderMap, HeaderValue};
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
 use serde_json::{Value, json};
 use tokio::time::{Duration, sleep};
-use tracing::debug;
+use tracing::{debug, info};
 
 const JSON_TYPE: &str = "application/json";
 const APK_VERSION: &str = "5.20.0";
@@ -247,6 +247,8 @@ impl AuthedClient {
             .error_for_status()?
             .json::<Lounge>()
             .await?;
+
+        info!("Created lounge");
 
         Ok(lounge)
     }

@@ -183,9 +183,11 @@ async fn stream(
         .bytes()
         .await?;
     let key: [u8; 16] = key_response.as_ref().try_into()?;
-    // Cache will be a vec of chunkstate enums that are either empty
-    // Pending (holds list of waiting recievers oneshot channels)
-    // Ready (hold chunk bytes)
+
+    // Cache is a vec of chunkstate enums that are either
+    // Empty
+    // Pending (Holds list of waiting reciever oneshot channels)
+    // Ready (Holds chunk audio data bytes)
     let cache: Vec<Arc<Mutex<Chunk>>> = (0..manifest.segments.len())
         .map(|_| Arc::new(Mutex::new(Chunk::Empty)))
         .collect();

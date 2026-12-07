@@ -46,13 +46,13 @@ Current state:
 - [x] Parsing of song manifest | 10/25
 - [x] Requesting and decoding of music chunks | 10/30
 - [x] Finished audio playback | 11/6
-- [x] Hydrate metadata
-- [ ] Reaction based volume controls | 11/16
+- [x] Hydrate metadata | 11/24
+- [x] Reaction based volume controls | 11/28
+- [ ] Error handling overhaul to make more robust
 - [ ] Refactor caching to not be in streamer function,
       prefetching of multiple songs for quick skipping and song changes.
-- [ ] Error handling overhaul to make more robust
-- [ ] UI interface for control (chrome extension or microui, widget etc)
 - [ ] Testing on the raspberry pi
+- [ ] UI interface for control (chrome extension or microui, widget etc)
 
 ### Stretch goal
 

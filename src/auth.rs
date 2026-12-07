@@ -49,7 +49,11 @@ pub fn get_device_name(device_id: &str) -> Result<String> {
 
     let petnames = petname::petnames!("names");
 
-    let name = petnames.namer(4, "-").iter(&mut rng).next().unwrap();
+    let name = petnames
+        .namer(4, "-")
+        .iter(&mut rng)
+        .next()
+        .expect("Generating device name with petnames failed.");
 
     Ok(name)
 }

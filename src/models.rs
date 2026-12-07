@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::time::Duration;
 use tracing::{debug, error};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -193,12 +192,6 @@ pub struct QueueEvents {
 pub struct QueueEvent {
     action: QueueAction,
     target_contents: Value,
-}
-
-pub struct PlayerState {
-    playing: bool,
-    position: Duration,
-    song: QueueSong,
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug)]
