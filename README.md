@@ -19,19 +19,13 @@ AWAfy is a music daemon that streams music from [AWA](https://awa.fm/) and uses 
 - [x] Hydrate metadata | 11/24
 - [x] Reaction based volume controls | 11/28
 - [ ] Error handling overhaul to make more robust
+- [ ] Album art fetching
 - [ ] Refactor caching to not be in streamer function,
       prefetching of multiple songs for quick skipping and song changes.
 - [ ] Testing on the raspberry pi
 - [ ] UI interface for control (chrome extension or microui, widget etc)
 
-### Stretch goal
-
-- [ ] Windows SMTC
-- [ ] Linux MPRIS
-- [ ] Discord rpc integration
-
 ## Dev Log
-
 - 9/10 | Device ID generation is finished yay it was easy just hashing the machine ids so it stays consistant on a single device :P
 - 9/11 | SocketIO connection is working!
 - 9/13 | After figuring out how socketio kinda works I was able to grab the message for a user joining and the queue being updated
