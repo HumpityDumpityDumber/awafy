@@ -2,36 +2,6 @@
 
 AWAfy is a music daemon that streams music from [AWA](https://awa.fm/) and uses [AWA Lounge](http://app.awa.fm/) to allow for an online server synced queue experience. Made to be controlled through the web or app lounge interface.
 
-Current state:
-
-```
-2026-10-28T15:51:10.301460Z  INFO awafy::commands::daemon: Lounge created: {
-  "name": "intensely-dreamily-iconic-n-buna",
-  "id": "6ae219edbf99e021b62d1a29",
-  "mediaQueueId": "room.6ae219edbf99e021b62d1a2a"
-}
-2026-10-28T15:51:12.259187Z  INFO awafy::models: queue updated: Lounge {
-    name: "intensely-dreamily-iconic-n-buna",
-    id: "6ae219edbf99e021b62d1a29",
-    cursor: "1793202669556198912",
-    is_playing: false,
-    queue_id: "room.6ae219edbf99e021b62d1a2a",
-    queue: [],
-    pos_index: None,
-    last_id: "6ae219eded012097a644bb9b",
-}
-2026-10-28T15:51:12.259914Z  INFO awafy::commands::daemon: User joined: {
-  "id": "fhdqomia6zhrlojli5rhfwobdi",
-  "isEssentialLiver": false,
-  "isPickedOutLiver": false,
-  "name": "knee",
-  "socketId": "36aaxm_kNKm0s983AAC4",
-  "updatedAt": 1793202668,
-  "uploadedAt": 1789560545
-}
-2026-10-28T15:51:17.984338Z  INFO awafy::commands::daemon: Shutting down daemon...
-```
-
 ## Timeline
 
 - [x] Login flow | ✅
