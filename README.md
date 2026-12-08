@@ -19,7 +19,6 @@ AWAfy is a music daemon that streams music from [AWA](https://awa.fm/) and uses 
 - [x] Hydrate metadata | 11/24
 - [x] Reaction based volume controls | 11/28
 - [ ] Error handling overhaul to make more robust
-- [ ] Album art fetching
 - [ ] Refactor caching to not be in streamer function,
       prefetching of multiple songs for quick skipping and song changes.
 - [ ] Testing on the raspberry pi
