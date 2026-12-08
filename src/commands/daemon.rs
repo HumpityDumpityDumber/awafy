@@ -8,10 +8,7 @@ use rust_socketio::Payload;
 use serde_json::Value;
 use tracing::{debug, info};
 
-pub async fn main(abema: bool) -> Result<()> {
-    if abema {
-        info!("Using Abema Music API")
-    };
+pub async fn main() -> Result<()> {
     let mut api = ApiClient::new()?
         .upgrade()
         .context("Failed to build API client")?;

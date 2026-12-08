@@ -4,10 +4,7 @@ use crate::models::Session;
 use anyhow::{Error, Result};
 use tracing::{debug, info};
 
-pub async fn login(abema: bool) -> Result<(), Error> {
-    if abema {
-        debug!("Using abema api instead of awa")
-    };
+pub async fn login() -> Result<(), Error> {
     let device_id = auth::get_device_id()?;
     let device_name = auth::get_device_name(&device_id)?;
     debug!("device id: {}\n device name: {}", &device_id, &device_name);
