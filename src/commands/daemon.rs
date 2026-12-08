@@ -12,7 +12,7 @@ pub async fn main(abema: bool) -> Result<()> {
     if abema {
         info!("Using Abema Music API")
     };
-    let mut api = ApiClient::new(abema)?
+    let mut api = ApiClient::new()?
         .upgrade()
         .context("Failed to build API client")?;
     api.refresh_session().await?;

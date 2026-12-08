@@ -11,7 +11,7 @@ pub async fn login(abema: bool) -> Result<(), Error> {
     let device_id = auth::get_device_id()?;
     let device_name = auth::get_device_name(&device_id)?;
     debug!("device id: {}\n device name: {}", &device_id, &device_name);
-    let api = ApiClient::new(abema)?;
+    let api = ApiClient::new()?;
 
     let code = api.get_code().await?;
     info!("CODE: {}", code.code);

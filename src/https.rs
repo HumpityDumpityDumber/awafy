@@ -18,6 +18,12 @@ use tracing::{debug, info};
 const JSON_TYPE: &str = "application/json";
 const APK_VERSION: &str = "5.20.0";
 
+#[cfg(feature = "abema")]
+const BASE_URL: &str = "https://api-abema.awa.io";
+
+#[cfg(not(feature = "abema"))]
+const BASE_URL: &str = "https://api.awa.io";
+
 #[derive(Clone)]
 pub struct AuthedClient {
     client: ApiClient,
@@ -28,17 +34,10 @@ pub struct AuthedClient {
 #[derive(Clone)]
 pub struct ApiClient {
     pub client: Client,
-    base_url: String,
 }
 
 impl ApiClient {
-    pub fn new(abema: bool) -> Result<Self> {
-        let base_url: String = if abema {
-            "https://api-abema.awa.io"
-        } else {
-            "https://api.awa.io"
-        }
-        .to_string();
+    pub fn new() -> Result<Self> {
         let mut headers = HeaderMap::new();
 
         headers.insert(CONTENT_TYPE, HeaderValue::from_static(JSON_TYPE));
@@ -53,7 +52,7 @@ impl ApiClient {
             .build()
             .context("Failed to build reqwest client")?;
 
-        Ok(Self { base_url, client })
+        Ok(Self { client })
     }
     pub async fn get_code(&self) -> Result<Code> {
         let code = self
@@ -106,7 +105,7 @@ impl ApiClient {
         Ok(response)
     }
     fn request(&self, use_base: bool, method: Method, path: &str) -> RequestBuilder {
-        let base = if use_base { &self.base_url } else { "" };
+        let base = if use_base { BASE_URL } else { "" };
         let url = format!("{base}{path}");
         self.client.request(method, url)
     }
