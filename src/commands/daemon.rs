@@ -28,6 +28,7 @@ pub async fn main(abema: bool) -> Result<()> {
 
     let mut socket =
         LoungeSocket::connect(&api.session.lock().await.clone(), lounge.id.clone()).await?;
+
     let queue = api.fetch_queue(&lounge.id).await?;
     lounge.update_queue(queue);
 
@@ -65,6 +66,7 @@ pub async fn main(abema: bool) -> Result<()> {
                         if let Payload::Text(mut values) = payload && let Some(msg) = values.pop() {
                             info!("User joined");
                             debug!("User: {}", serde_json::to_string_pretty(&msg)?);
+                            socket.send_message("This lounge is being managed by AWAfy (https://github.com/humpitydumpitydumber/awafy)".to_string()).await?;
                         }
                     }
                     "receive:reaction" => {
@@ -78,7 +80,8 @@ pub async fn main(abema: bool) -> Result<()> {
                             // this is nice because x pos is a float 0-1
                             // and volume for rodio is a float 0-1
                             if let Some(vol) = msg["x"].as_f64() {
-                                player_handle.set_volume(vol).await?
+                                player_handle.set_volume(vol).await?;
+                                socket.send_message(format!("Set volume to: {}", vol)).await?;
                             }
                         }
                     }
@@ -92,26 +95,29 @@ pub async fn main(abema: bool) -> Result<()> {
 
                             if msg["message"] == "PLAY" {
                                 player_handle.play().await?;
+                                socket.send_message("Playback resumed".to_string()).await?;
                             }
                             if msg["message"] == "PAUSE" {
                                 player_handle.pause().await?;
+                                socket.send_message("Playback paused".to_string()).await?;
                             }
                             // To skip forward and back we pause the
                             // song before or after the current one
                             if msg["message"] == "SKIP_NEXT"
                                 && let Some(song) = lounge.get_queue_song(1) {
                                     socket.pause(&song, &api.session.lock().await.clone().device_id).await?;
+                                    socket.send_message("Skipped to next song".to_string()).await?;
                                 }
                             if msg["message"] == "SKIP_BACK"
                                 && let Some(song) = lounge.get_queue_song(-1) {
                                     socket.pause(&song, &api.session.lock().await.clone().device_id).await?;
+                                    socket.send_message("Skipped to previous song".to_string()).await?;
                                 }
                             // Equivalent to clicking the X and selecting finish on the web interface
                             // In the api is considered "archiving" the lounge
                             if msg["message"] == "FINISH" {
                                 info!("Finishing lounge...");
                                 api.finish_lounge(&lounge).await?;
-                                break
                             }
                         }
                     }

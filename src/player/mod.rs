@@ -49,6 +49,7 @@ impl Player {
         let (command_tx, command_rx) = mpsc::channel::<PlayerCommand>(32);
         let device = rodio::DeviceSinkBuilder::open_default_sink()?;
         let playback = RodioPlayer::connect_new(device.mixer());
+        playback.set_volume(0.75);
 
         let (event_tx, event_rx) = mpsc::channel::<PlayerEvent>(32);
 

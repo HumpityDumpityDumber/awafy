@@ -87,8 +87,20 @@ impl LoungeSocket {
 
         self.client
             .emit("send:queue:event:register", payload)
-            .await
-            .context("Failed to send pause message")?;
+            .await?;
+
+        Ok(())
+    }
+    pub async fn send_message(&self, message: String) -> Result<()> {
+        let formatted = format!("AWAfy :: {}", message);
+
+        let payload = json!(
+        {
+            "message": formatted,
+            "originalMessage": formatted,
+        });
+
+        self.client.emit("send:message", payload).await?;
 
         Ok(())
     }

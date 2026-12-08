@@ -95,7 +95,7 @@ impl Lounge {
         let current_pos = self.pos_index as isize;
         let target_index = current_pos.checked_add(offset)?;
 
-        if target_index < 0 || target_index > self.queue.len() as isize {
+        if target_index < 0 || target_index >= self.queue.len() as isize {
             return None;
         }
 
