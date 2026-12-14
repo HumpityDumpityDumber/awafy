@@ -18,14 +18,14 @@ AWAfy is a music daemon that streams music from [AWA](https://awa.fm/) and uses 
 - [x] Finished audio playback | 11/6
 - [x] Hydrate metadata | 11/24
 - [x] Reaction based volume controls | 11/28
-- [ ] Error handling overhaul
-- [ ] JSON handling overhaul
+- [ ] Error & JSON handling overhaul
 - [ ] Idle state after lounge finish
-- [ ] Refactor caching to not be in streamer function,
-      prefetching of multiple songs for quick skipping and song changes.
 - [ ] Seek
 - [ ] Report playback to AWA so that recently played functions.
 - [ ] Testing on the raspberry pi
+- [ ] Tampermonkey script to add media controls to lounge web interface
+- [ ] Refactor caching to not be in streamer function,
+      prefetching of multiple songs for quick skipping and song changes.
 - [ ] UI interface for control (chrome extension or microui, widget etc)
 
 ## Dev Log
