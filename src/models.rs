@@ -41,6 +41,7 @@ pub struct Artist {
     pub name: String,
     pub id: String,
 }
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Album {
     pub name: String,
@@ -115,13 +116,6 @@ impl Lounge {
         self.last_id = events.last_id;
 
         for a in events.events {
-            // 0 - Unkown
-            // 1 - Reset
-            // 2 - Add
-            // 3 - Remove
-            // 4 - Play
-            // 5 - Pause
-            // 7 - Move
             match a {
                 QueueAction::Unknown => (),
                 QueueAction::Reset => self.queue.clear(),
@@ -202,4 +196,11 @@ pub struct StreamingToken {
     pub expiry: i64,
     #[serde(rename = "expireTime")]
     pub expire_time: u32,
+}
+
+pub struct TrackMeta {
+    pub id: String,
+    pub name: String,
+    pub artist_id: String,
+    pub album_id: String,
 }

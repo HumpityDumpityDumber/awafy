@@ -2,7 +2,7 @@
 
 AWAfy is a music daemon that streams music from [AWA](https://awa.fm/) and uses [AWA Lounge](http://app.awa.fm/) to allow for an online server synced queue experience. Made to be controlled through the web or app lounge interface.
 
-## Timeline
+## Timeline/TODO
 
 - [x] Login flow | ✅
 - [x] Finish device ID generation based on machine ID/GUID on Windows and Linux for API requests | 9/11
@@ -18,13 +18,17 @@ AWAfy is a music daemon that streams music from [AWA](https://awa.fm/) and uses 
 - [x] Finished audio playback | 11/6
 - [x] Hydrate metadata | 11/24
 - [x] Reaction based volume controls | 11/28
-- [ ] Error handling overhaul to make more robust
+- [ ] Error handling overhaul
+- [ ] JSON handling overhaul
+- [ ] Idle state after lounge finish
 - [ ] Refactor caching to not be in streamer function,
       prefetching of multiple songs for quick skipping and song changes.
+- [ ] Seek
 - [ ] Testing on the raspberry pi
 - [ ] UI interface for control (chrome extension or microui, widget etc)
 
 ## Dev Log
+
 - 9/10 | Device ID generation is finished yay it was easy just hashing the machine ids so it stays consistant on a single device :P
 - 9/11 | SocketIO connection is working!
 - 9/13 | After figuring out how socketio kinda works I was able to grab the message for a user joining and the queue being updated
@@ -39,8 +43,7 @@ AWAfy is a music daemon that streams music from [AWA](https://awa.fm/) and uses 
 - 11/6 | All issues fixed except for unauthed users ability to send play commands in chat.
 - 11/11 | I just wanted to yap about my issues ive been facing with seeking. seeking has been a struggle because the way i implemented playback made seeking inefficient. Right now, in between the rodio player and my AudioReader there is the decoder. This poses an issue because I can't implement my own way of seeking, which would be way more efficient with the manifest I have. First I tried to jump to a chunk and then call try_seek. Then I'd have AudioReaders seek implementation be within-chunk as opposed to within-track. Firstly, this only efficiently seeks when going backward, because when going forward symphonia just reads to the seeked position anyways. The second thing is that I don't have a clean way of changing AudioReaders current chunk since its owned by the decoder. My final decision is to take what I've learned and this method and just put it in my own rodio source type in order to maximize efficiency and cleanliness. It shouldn't be that hard either because I just have to implement the source trait from rodio.
 - 12/1 | So seeking is being pushed back even more because figuring out how to implement rodio source is troubling for me. I did implement volume control because that was a lot easier than seeking. I'm planning to do the error handling overhaul here on master branch and continue seek in small parts in the mean time. I've also been doing some other small changes to the code that are easier such as testing whether i can use the abema api in place. The abema api is now a flag.
-
-<img src="https://nomnoml.com/image.svg?source=%5B%3Cstart%3Estart%5D%0A%0A%5Bstart%5D%20-%3E%0A%5B%20login%20%7C%0A%5Bgenerate%20device%20id%5D%20-%3E%0A%5Bpost%20%2Fv4%2Fcode%5D%20-%3E%0A%5Bpost%20%2Fv5%2Flogin%2Fcode%5D%20-%3E%0A%5Bcreate%20session%20from%20login%20info%5D%20-%3E%0A%5Bspit%20out%20refresh%20token%5D%0A%5D%0A%0A%5Bstart%5D%20-%3E%0A%5B%20Daemon%20%7C%0A%5B%20Queue%20Manager%20%7C%0A%5Bread%20AWAFY_TOKEN%20env%20var%5D%20-%3E%0A%5Bfetch%20queue%5D%20-%3E%0A%5Bconnect%20to%20websocket%20%7C%0A%5Bkeep%20track%20of%20lounge%20state%5D%0A%5Blisten%20for%20unpause%20and%20repause%5D%0A%5Bkeep%20lounge%20queue%20in%20sync%20with%20local%5D%0A%5D%0A%5D%0A%0A%5BPlayer%20%7C%0A%5Bread%20top%20song%20from%20queue%5D%20-%3E%0A%5Bstream%20song%20audio%20%26%20update%20plater%20state%20%7C%0A%5Brequest%20manifest%5D%20-%3E%0A%5Bstream%20audio%20from%20manifest%20data%5D%0A%5D%0A%5D%0A%5D%0A%0A%0A%5BModels%20%7C%0A%5Blounge%20%7C%20%0ALounge%20ID%0AName%0AState%0AQueue%0A%5D%0A%5BSession%20%7C%0AAccess%20token%0AToken%20expiry%0ARefresh%20token%0ADevice%20ID%0A%5D%0A%5BSong%20%7C%0AAlbum%20art%0ASong%20name%0AAlbum%0ATrack%20ID%0A%5D%0A%5BPlayerState%20%7C%0APlaying%0APosition%0ASong%0A%5D%0A%5BCode%20%7C%0ACode%0A%5D%0A%5D%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A"/>
+- 12/11 | I have changed abema to a compile flag because that is the best way for it to function. I have been making small improvements all over the codebase that factor into the error handling overhaul. First plan is to go for the error handling in http.rs along with JSON handling in that file alongside that. That will leave error handling in the player and daemon.
 
 ## Notes
 

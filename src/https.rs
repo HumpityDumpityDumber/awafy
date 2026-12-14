@@ -3,16 +3,14 @@ use std::sync::Arc;
 
 use crate::auth::{self, get_device_id};
 use crate::models::{
-    Album, Artist, Code, Lounge, Queue, QueueAction, QueueEvents, QueueSong, Session, Song,
-    StreamingToken,
+    Code, Lounge, Queue, QueueAction, QueueEvents, QueueSong, Session, Song, StreamingToken,
 };
 use anyhow::{Context, Error, Result};
 use bytes::Bytes;
 use futures_util::lock::Mutex;
 use reqwest::header::{ACCEPT, CONTENT_TYPE, HeaderMap, HeaderValue};
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
-use serde_json::{Value, json};
-use tokio::time::{Duration, sleep};
+use serde_json::{Value, from_value, json};
 use tracing::{debug, info};
 
 const JSON_TYPE: &str = "application/json";
@@ -65,24 +63,25 @@ impl ApiClient {
 
         Ok(code)
     }
-    pub async fn poll_login(&self, code: &Code) -> Result<Value> {
-        loop {
-            let response = self
-                .request(true, Method::POST, "/v5/login/code")
-                .json(code)
-                .send()
-                .await?;
+    pub async fn try_login(
+        &self,
+        code: &Code,
+        device_id: &str,
+        device_name: &str,
+    ) -> Result<Option<Session>> {
+        let response = self
+            .request(true, Method::POST, "/v5/login/code")
+            .json(code)
+            .send()
+            .await?;
 
-            if response.status() == StatusCode::UNAUTHORIZED {
-                debug!("Code not authorized! Trying again in 3 seconds...");
-                sleep(Duration::from_secs(3)).await;
-                continue;
-            }
-
-            let response = response.error_for_status()?;
-            let login_data = response.json::<Value>().await?;
-            return Ok(login_data);
+        if response.status() == StatusCode::UNAUTHORIZED {
+            return Ok(None);
         }
+
+        let login_data: Value = response.error_for_status()?.json::<Value>().await?;
+        let session = Session::from_login_data(&login_data, device_id, device_name);
+        Ok(Some(session))
     }
     pub async fn generic_get(&self, url: &str) -> Result<Response> {
         let response = self
@@ -196,28 +195,38 @@ impl AuthedClient {
             .await?;
 
         let metadata = &response["dataSet"];
-        let tracks = metadata["tracks"].as_array().unwrap();
-        let albums = metadata["albums"].as_array().unwrap();
-        let artists = metadata["artists"].as_array().unwrap();
+        let tracks_meta = metadata["tracks"].as_array().unwrap();
+        let albums_meta = metadata["albums"].as_array().unwrap();
+        let artists_meta = metadata["artists"].as_array().unwrap();
 
-        let songs = response["list"]
+        let ids = response["list"]
             .as_array()
             .unwrap()
             .iter()
-            .enumerate()
-            .map(|(i, _)| Song {
-                name: tracks[i]["name"].as_str().unwrap().to_string(),
-                track_id: tracks[i]["id"].as_str().unwrap().to_string(),
-                artist: Artist {
-                    name: artists[i]["name"].as_str().unwrap().to_string(),
-                    id: artists[i]["id"].as_str().unwrap().to_string(),
-                },
-                album: Album {
-                    name: albums[i]["name"].as_str().unwrap().to_string(),
-                    id: albums[i]["id"].as_str().unwrap().to_string(),
-                },
-            })
-            .collect();
+            .map(|i| i["id"].as_str().unwrap().to_string());
+
+        let mut songs: Vec<Song> = vec![];
+        for id in ids {
+            let track_meta = tracks_meta
+                .iter()
+                .find(|&m| m["id"].as_str().unwrap() == id)
+                .unwrap();
+            let album_meta = albums_meta
+                .iter()
+                .find(|&m| m["id"].as_str() == track_meta["albumId"].as_str())
+                .unwrap();
+            let artist_meta = artists_meta
+                .iter()
+                .find(|&m| m["id"].as_str() == track_meta["artistId"].as_str())
+                .unwrap();
+
+            songs.push(Song {
+                name: track_meta["name"].as_str().unwrap().to_string(),
+                track_id: track_meta["id"].as_str().unwrap().to_string(),
+                artist: from_value(artist_meta.to_owned())?,
+                album: from_value(album_meta.to_owned())?,
+            });
+        }
 
         Ok(songs)
     }
@@ -307,6 +316,13 @@ impl AuthedClient {
 
         let mut events = Vec::new();
 
+        // 0 - Unkown
+        // 1 - Reset
+        // 2 - Add
+        // 3 - Remove
+        // 4 - Play
+        // 5 - Pause
+        // 7 - Move
         for s in response["events"].as_array().cloned().unwrap_or_default() {
             let event = match s["action"].as_u64().unwrap_or(0) {
                 1 => QueueAction::Reset,
